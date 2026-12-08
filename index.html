@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Forno Aurora — Panificio artigianale a Bologna dal 1987</title>
+<meta name="description" content="Forno Aurora, panificio artigianale a Bologna dal 1987: pane a lievito madre, dolci e colazioni. Orari, menù e contatti. (Sito dimostrativo)">
+<meta property="og:title" content="Forno Aurora — Panificio artigianale a Bologna">
+<meta property="og:description" content="Pane a lievito madre, dolci e colazioni dal 1987. Sito vetrina dimostrativo.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#241811">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +59,15 @@
   }
   .nav-cta:hover { background: var(--amber-dark); transform: translateY(-2px); }
   .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 210; }
-  .burger span { width: 24px; height: 2px; background: var(--dark); border-radius: 2px; }
+  .burger span { width: 24px; height: 2px; background: var(--dark); border-radius: 2px; transition: background 0.35s; }
+  /* Sopra l'hero scuro la nav usa colori chiari; diventa scura quando si scorre */
+  nav:not(.scrolled) .logo,
+  nav:not(.scrolled) a.navlink { color: var(--cream); }
+  nav:not(.scrolled) .nav-cta { background: var(--gold); color: var(--dark); }
+  nav:not(.scrolled) .burger span,
+  nav.menu-open .burger span { background: var(--cream); }
+  nav.menu-open .logo { color: var(--cream); }
+  .burger { background: none; border: 0; padding: 4px; }
 
   /* ---------- HERO ---------- */
   header.hero {
@@ -247,7 +260,7 @@
     <li><a class="navlink" href="#contatti">Contatti</a></li>
   </ul>
   <a class="nav-cta" href="#contatti">Prenota</a>
-  <div class="burger" id="burger"><span></span><span></span><span></span></div>
+  <button class="burger" id="burger" type="button" aria-label="Apri il menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
 </nav>
 
 <div class="mobile-menu" id="mobileMenu">
@@ -442,10 +455,15 @@
   // mobile menu
   const burger = document.getElementById('burger');
   const mobileMenu = document.getElementById('mobileMenu');
-  burger.addEventListener('click', () => {
-    mobileMenu.classList.toggle('open');
-  });
-  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+  const setMenu = (open) => {
+    mobileMenu.classList.toggle('open', open);
+    nav.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Chiudi il menu' : 'Apri il menu');
+  };
+  burger.addEventListener('click', () => setMenu(!mobileMenu.classList.contains('open')));
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
   // scroll reveal
   const revealEls = document.querySelectorAll('.reveal');
